@@ -1,0 +1,552 @@
+{
+  "organizations": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "name": "GreenCompute Demo Corp",
+      "slug": "greencompute-demo-corp",
+      "routing_rules": {
+        "small_threshold": 0.18,
+        "complexity_threshold": 0.55,
+        "enable_quality_escalation": true,
+        "preferred_provider": "gemini",
+        "gemini_classifier_model": "gemini-3.5-flash-lite",
+        "gemini_small_model": "gemini-3.5-flash-lite",
+        "gemini_medium_model": "gemini-4-hydrogen",
+        "gemini_large_model": "gemini-4-carbon",
+        "baseline_large_model": "gemini-4-carbon",
+        "openai_light_model": "gpt-4o-mini",
+        "openai_adv_model": "gpt-4o"
+      },
+      "plan_tier": "pro",
+      "created_at": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "members": [
+    {
+      "id": "mem-1",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "user_id": "demo-owner-1",
+      "email": "founder@greencompute.dev",
+      "full_name": "Alex Rivera (Local Demo)",
+      "role": "owner",
+      "created_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "id": "mem-2",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "user_id": "demo-admin-2",
+      "email": "infra@greencompute.dev",
+      "full_name": "Priya Nair",
+      "role": "admin",
+      "created_at": "2026-12-02T00:00:00Z"
+    }
+  ],
+  "ai_requests": [
+    {
+      "id": "req-34edec53",
+      "timestamp": "2026-12-10T05:50:57.531466+00:00",
+      "prompt_preview": "What is Artificial Intelligence?",
+      "tier": "small",
+      "complexity_score": 0.05,
+      "explanation": [
+        "Concise query (4 words)",
+        "Direct factual, definition, or summary intent"
+      ],
+      "escalated": false,
+      "escalation_reason": null,
+      "fallback_used": false,
+      "is_live_api": false,
+      "response_mode": "simulated_demo",
+      "latency_ms": 38.0,
+      "baseline_model_id": "gemini-4-carbon",
+      "baseline_comparison": {
+        "baseline_model_id": "gemini-4-carbon",
+        "routed_model_id": "gemini-3.5-flash-lite",
+        "routed_tier": "small",
+        "classifier_model": "deterministic_analyzer",
+        "escalated": false,
+        "measurement_type": "simulated_demo",
+        "before": {
+          "model_id": "gemini-4-carbon",
+          "energy_wh": 0.1911,
+          "energy_kwh": 0.0001911,
+          "co2_kg": 4.6e-06,
+          "co2_g": 0.0046,
+          "cost_usd": 0.000762
+        },
+        "after": {
+          "model_id": "gemini-3.5-flash-lite",
+          "inference_energy_wh": 0.0105,
+          "classifier_energy_wh": 0.0,
+          "escalation_energy_wh": 0.0,
+          "energy_wh": 0.0105,
+          "energy_kwh": 1.05e-05,
+          "co2_kg": 3e-07,
+          "co2_g": 0.0003,
+          "cost_usd": 2.3e-05
+        },
+        "savings": {
+          "energy_saved_wh": 0.1806,
+          "co2_saved_kg": 4.3e-06,
+          "co2_saved_g": 0.0043,
+          "cost_saved_usd": 0.000739,
+          "reduction_pct": 93.48
+        },
+        "methodology": "Counterfactual same-workload comparison: Before = baseline large model on identical token counts and regional grid carbon intensity; After = routed model inference + classifier energy + escalation overhead. No fixed savings percentages are used.",
+        "assumptions": {
+          "formula": "CO2e (kg) = Energy (kWh) * Carbon Intensity (gCO2e/kWh) / 1000",
+          "grid_carbon_intensity_gco2_kwh": 24.0,
+          "region_id": "eu-north-1",
+          "input_tokens": 8,
+          "output_tokens": 75,
+          "baseline_coefficients": {
+            "wh_per_1k_input": 0.82,
+            "wh_per_1k_output": 2.46,
+            "hardware": "Google Cloud TPU v6e Frontier Pod (PUE 1.10)",
+            "uncertainty_pct": 30.0
+          },
+          "routed_coefficients": {
+            "wh_per_1k_input": 0.045,
+            "wh_per_1k_output": 0.135,
+            "hardware": "Google Cloud TPU v5e Lite (PUE 1.10)",
+            "uncertainty_pct": 25.0
+          }
+        }
+      },
+      "provider": "gemini (simulated_demo)",
+      "model_id": "gemini-3.5-flash-lite",
+      "model_version": "3.5-flash-lite",
+      "input_tokens": 8,
+      "output_tokens": 75,
+      "hardware_info": "Google Cloud TPU v5e Lite (PUE 1.10)",
+      "request_duration_ms": 38.0,
+      "inference_energy_wh": 0.0105,
+      "classifier_energy_wh": 0.0,
+      "escalation_energy_wh": 0.0,
+      "energy_wh": 0.0105,
+      "energy_kwh": 1.05e-05,
+      "estimated_energy_kwh": 1.05e-05,
+      "measured_energy_kwh": null,
+      "baseline_energy_wh": 0.1911,
+      "energy_saved_wh": 0.1806,
+      "region_id": "eu-north-1",
+      "grid_carbon_intensity_gco2_kwh": 24.0,
+      "co2_kg": 3e-07,
+      "baseline_co2_kg": 4.6e-06,
+      "co2_saved_kg": 4.3e-06,
+      "reduction_pct": 93.48,
+      "estimated_cost_usd": 2.3e-05,
+      "classifier_cost_usd": 0.0,
+      "escalation_cost_usd": 0.0,
+      "baseline_cost_usd": 0.000762,
+      "cost_saved_usd": 0.000739,
+      "measurement_type": "simulated_demo",
+      "methodology": "Token-weighted inference model (prefill + decode Wh/1k tokens * PUE) including classifier & escalation overhead, using documented academic/IEA benchmarks. Simulated demo token counts (no live API key).",
+      "uncertainty_pct": 25.0,
+      "exact_measurement_disclaimer": "Token counts alone do not provide exact electricity measurements; energy values are bounded estimates (\u00b125%).",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "user_id": "demo-owner-1"
+    },
+    {
+      "id": "req-ffd96bb0",
+      "timestamp": "2026-12-10T05:49:14.838277+00:00",
+      "prompt_preview": "What is Artificial Intelligence?",
+      "tier": "small",
+      "complexity_score": 0.05,
+      "explanation": [
+        "Concise query (4 words)",
+        "Direct factual, definition, or summary intent"
+      ],
+      "escalated": false,
+      "escalation_reason": null,
+      "fallback_used": false,
+      "is_live_api": false,
+      "response_mode": "simulated_demo",
+      "latency_ms": 38.0,
+      "baseline_model_id": "gemini-4-carbon",
+      "baseline_comparison": {
+        "baseline_model_id": "gemini-4-carbon",
+        "routed_model_id": "gemini-3.5-flash-lite",
+        "routed_tier": "small",
+        "classifier_model": "deterministic_analyzer",
+        "escalated": false,
+        "measurement_type": "simulated_demo",
+        "before": {
+          "model_id": "gemini-4-carbon",
+          "energy_wh": 0.1911,
+          "energy_kwh": 0.0001911,
+          "co2_kg": 4.6e-06,
+          "co2_g": 0.0046,
+          "cost_usd": 0.000762
+        },
+        "after": {
+          "model_id": "gemini-3.5-flash-lite",
+          "inference_energy_wh": 0.0105,
+          "classifier_energy_wh": 0.0,
+          "escalation_energy_wh": 0.0,
+          "energy_wh": 0.0105,
+          "energy_kwh": 1.05e-05,
+          "co2_kg": 3e-07,
+          "co2_g": 0.0003,
+          "cost_usd": 2.3e-05
+        },
+        "savings": {
+          "energy_saved_wh": 0.1806,
+          "co2_saved_kg": 4.3e-06,
+          "co2_saved_g": 0.0043,
+          "cost_saved_usd": 0.000739,
+          "reduction_pct": 93.48
+        },
+        "methodology": "Counterfactual same-workload comparison: Before = baseline large model on identical token counts and regional grid carbon intensity; After = routed model inference + classifier energy + escalation overhead. No fixed savings percentages are used.",
+        "assumptions": {
+          "formula": "CO2e (kg) = Energy (kWh) * Carbon Intensity (gCO2e/kWh) / 1000",
+          "grid_carbon_intensity_gco2_kwh": 24.0,
+          "region_id": "eu-north-1",
+          "input_tokens": 8,
+          "output_tokens": 75,
+          "baseline_coefficients": {
+            "wh_per_1k_input": 0.82,
+            "wh_per_1k_output": 2.46,
+            "hardware": "Google Cloud TPU v6e Frontier Pod (PUE 1.10)",
+            "uncertainty_pct": 30.0
+          },
+          "routed_coefficients": {
+            "wh_per_1k_input": 0.045,
+            "wh_per_1k_output": 0.135,
+            "hardware": "Google Cloud TPU v5e Lite (PUE 1.10)",
+            "uncertainty_pct": 25.0
+          }
+        }
+      },
+      "provider": "gemini (simulated_demo)",
+      "model_id": "gemini-3.5-flash-lite",
+      "model_version": "3.5-flash-lite",
+      "input_tokens": 8,
+      "output_tokens": 75,
+      "hardware_info": "Google Cloud TPU v5e Lite (PUE 1.10)",
+      "request_duration_ms": 38.0,
+      "inference_energy_wh": 0.0105,
+      "classifier_energy_wh": 0.0,
+      "escalation_energy_wh": 0.0,
+      "energy_wh": 0.0105,
+      "energy_kwh": 1.05e-05,
+      "estimated_energy_kwh": 1.05e-05,
+      "measured_energy_kwh": null,
+      "baseline_energy_wh": 0.1911,
+      "energy_saved_wh": 0.1806,
+      "region_id": "eu-north-1",
+      "grid_carbon_intensity_gco2_kwh": 24.0,
+      "co2_kg": 3e-07,
+      "baseline_co2_kg": 4.6e-06,
+      "co2_saved_kg": 4.3e-06,
+      "reduction_pct": 93.48,
+      "estimated_cost_usd": 2.3e-05,
+      "classifier_cost_usd": 0.0,
+      "escalation_cost_usd": 0.0,
+      "baseline_cost_usd": 0.000762,
+      "cost_saved_usd": 0.000739,
+      "measurement_type": "simulated_demo",
+      "methodology": "Token-weighted inference model (prefill + decode Wh/1k tokens * PUE) including classifier & escalation overhead, using documented academic/IEA benchmarks. Simulated demo token counts (no live API key).",
+      "uncertainty_pct": 25.0,
+      "exact_measurement_disclaimer": "Token counts alone do not provide exact electricity measurements; energy values are bounded estimates (\u00b125%).",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "user_id": "demo-owner-1"
+    },
+    {
+      "id": "req-seed-1",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "user_id": "demo-owner-1",
+      "timestamp": "2026-12-10T05:49:14.031884+00:00",
+      "prompt_preview": "What is Artificial Intelligence? Explain its main types briefly.",
+      "tier": "small",
+      "provider": "gemini (simulated_demo)",
+      "model_id": "gemini-3.5-flash-lite",
+      "baseline_model_id": "gemini-4-carbon",
+      "complexity_score": 0.14,
+      "input_tokens": 14,
+      "output_tokens": 85,
+      "latency_ms": 38.0,
+      "inference_energy_wh": 0.0121,
+      "classifier_energy_wh": 0.0,
+      "escalation_energy_wh": 0.0,
+      "energy_wh": 0.0121,
+      "energy_kwh": 1.21e-05,
+      "baseline_energy_wh": 0.2206,
+      "energy_saved_wh": 0.2085,
+      "region_id": "us-east-1",
+      "grid_carbon_intensity_gco2_kwh": 365.0,
+      "co2_kg": 4.4e-06,
+      "baseline_co2_kg": 8.05e-05,
+      "co2_saved_kg": 7.61e-05,
+      "estimated_cost_usd": 2.7e-05,
+      "baseline_cost_usd": 0.000871,
+      "cost_saved_usd": 0.000844,
+      "measurement_type": "simulated_demo",
+      "methodology": "Token-weighted inference model (simulated demo counts).",
+      "uncertainty_pct": 25.0,
+      "escalated": false
+    }
+  ],
+  "baseline_comparisons": [
+    {
+      "id": "cmp-8a24ee2e",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "ai_request_id": "req-34edec53",
+      "timestamp": "2026-12-10T05:50:57.531466+00:00",
+      "baseline_model_id": "gemini-4-carbon",
+      "routed_model_id": "gemini-3.5-flash-lite",
+      "routed_tier": "small",
+      "classifier_model": "deterministic_analyzer",
+      "escalated": false,
+      "measurement_type": "simulated_demo",
+      "before": {
+        "model_id": "gemini-4-carbon",
+        "energy_wh": 0.1911,
+        "energy_kwh": 0.0001911,
+        "co2_kg": 4.6e-06,
+        "co2_g": 0.0046,
+        "cost_usd": 0.000762
+      },
+      "after": {
+        "model_id": "gemini-3.5-flash-lite",
+        "inference_energy_wh": 0.0105,
+        "classifier_energy_wh": 0.0,
+        "escalation_energy_wh": 0.0,
+        "energy_wh": 0.0105,
+        "energy_kwh": 1.05e-05,
+        "co2_kg": 3e-07,
+        "co2_g": 0.0003,
+        "cost_usd": 2.3e-05
+      },
+      "savings": {
+        "energy_saved_wh": 0.1806,
+        "co2_saved_kg": 4.3e-06,
+        "co2_saved_g": 0.0043,
+        "cost_saved_usd": 0.000739,
+        "reduction_pct": 93.48
+      },
+      "methodology": "Counterfactual same-workload comparison: Before = baseline large model on identical token counts and regional grid carbon intensity; After = routed model inference + classifier energy + escalation overhead. No fixed savings percentages are used.",
+      "assumptions": {
+        "formula": "CO2e (kg) = Energy (kWh) * Carbon Intensity (gCO2e/kWh) / 1000",
+        "grid_carbon_intensity_gco2_kwh": 24.0,
+        "region_id": "eu-north-1",
+        "input_tokens": 8,
+        "output_tokens": 75,
+        "baseline_coefficients": {
+          "wh_per_1k_input": 0.82,
+          "wh_per_1k_output": 2.46,
+          "hardware": "Google Cloud TPU v6e Frontier Pod (PUE 1.10)",
+          "uncertainty_pct": 30.0
+        },
+        "routed_coefficients": {
+          "wh_per_1k_input": 0.045,
+          "wh_per_1k_output": 0.135,
+          "hardware": "Google Cloud TPU v5e Lite (PUE 1.10)",
+          "uncertainty_pct": 25.0
+        }
+      }
+    },
+    {
+      "id": "cmp-747240fe",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "ai_request_id": "req-ffd96bb0",
+      "timestamp": "2026-12-10T05:49:14.838277+00:00",
+      "baseline_model_id": "gemini-4-carbon",
+      "routed_model_id": "gemini-3.5-flash-lite",
+      "routed_tier": "small",
+      "classifier_model": "deterministic_analyzer",
+      "escalated": false,
+      "measurement_type": "simulated_demo",
+      "before": {
+        "model_id": "gemini-4-carbon",
+        "energy_wh": 0.1911,
+        "energy_kwh": 0.0001911,
+        "co2_kg": 4.6e-06,
+        "co2_g": 0.0046,
+        "cost_usd": 0.000762
+      },
+      "after": {
+        "model_id": "gemini-3.5-flash-lite",
+        "inference_energy_wh": 0.0105,
+        "classifier_energy_wh": 0.0,
+        "escalation_energy_wh": 0.0,
+        "energy_wh": 0.0105,
+        "energy_kwh": 1.05e-05,
+        "co2_kg": 3e-07,
+        "co2_g": 0.0003,
+        "cost_usd": 2.3e-05
+      },
+      "savings": {
+        "energy_saved_wh": 0.1806,
+        "co2_saved_kg": 4.3e-06,
+        "co2_saved_g": 0.0043,
+        "cost_saved_usd": 0.000739,
+        "reduction_pct": 93.48
+      },
+      "methodology": "Counterfactual same-workload comparison: Before = baseline large model on identical token counts and regional grid carbon intensity; After = routed model inference + classifier energy + escalation overhead. No fixed savings percentages are used.",
+      "assumptions": {
+        "formula": "CO2e (kg) = Energy (kWh) * Carbon Intensity (gCO2e/kWh) / 1000",
+        "grid_carbon_intensity_gco2_kwh": 24.0,
+        "region_id": "eu-north-1",
+        "input_tokens": 8,
+        "output_tokens": 75,
+        "baseline_coefficients": {
+          "wh_per_1k_input": 0.82,
+          "wh_per_1k_output": 2.46,
+          "hardware": "Google Cloud TPU v6e Frontier Pod (PUE 1.10)",
+          "uncertainty_pct": 30.0
+        },
+        "routed_coefficients": {
+          "wh_per_1k_input": 0.045,
+          "wh_per_1k_output": 0.135,
+          "hardware": "Google Cloud TPU v5e Lite (PUE 1.10)",
+          "uncertainty_pct": 25.0
+        }
+      }
+    }
+  ],
+  "scheduled_jobs": [
+    {
+      "id": "job-seed-1",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "timestamp": "2026-12-10T05:49:14.031884+00:00",
+      "job_name": "Nightly Embedding Refresh",
+      "workload_type": "Vector Embeddings",
+      "kwh_demand": 140.0,
+      "preferred_region": "us-east-1",
+      "recommended_region": "eu-north-1",
+      "region_name": "Stockholm, Sweden",
+      "scheduled_time": "03:00 UTC",
+      "carbon_intensity": 24,
+      "energy_saved_kwh": 16.8,
+      "co2_saved_kg": 59.58,
+      "reduction_pct": 94.0,
+      "data_residency": "any",
+      "max_latency_ms": 100,
+      "priority": "carbon",
+      "execution_mode": "recommendation_only",
+      "cloud_executed": false,
+      "status": "Recommended",
+      "data_source": "Simulated Demo Baseline (No live carbon API key)",
+      "data_mode": "simulated_demo"
+    }
+  ],
+  "sustainability_reports": [
+    {
+      "id": "rep-79497bb7",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "created_by": "demo-owner-1",
+      "created_at": "2026-12-10T05:50:57.756446+00:00",
+      "report_name": "Q4 Sustainability Audit",
+      "date_range_preset": "30d",
+      "start_date": null,
+      "end_date": null,
+      "summary": {
+        "kpis": {
+          "total_electricity_kwh": 3.3e-05,
+          "total_energy_saved_kwh": 16.8006,
+          "total_co2_saved_kg": 59.5801,
+          "total_cost_saved_usd": 1.4975,
+          "eco_route_rate_pct": 100.0,
+          "trees_equivalent": 2.74,
+          "total_prompts_routed": 3,
+          "scheduled_jobs_count": 1
+        },
+        "before_vs_after": {
+          "before_energy_wh": 0.6028,
+          "after_energy_wh": 0.0331,
+          "classifier_energy_wh": 0.0,
+          "escalation_energy_wh": 0.0,
+          "before_co2_g": 0.0897,
+          "after_co2_g": 0.005,
+          "saved_co2_g": 0.0847,
+          "before_co2_kg": 9e-05,
+          "after_co2_kg": 5e-06,
+          "saved_co2_kg": 8.5e-05,
+          "reduction_pct": 94.4
+        },
+        "measurement_breakdown": {
+          "measured": 0,
+          "estimated": 0,
+          "simulated_demo": 3
+        },
+        "model_split": [
+          {
+            "name": "Small (Flash-Lite)",
+            "value": 3,
+            "color": "#10b981"
+          },
+          {
+            "name": "Medium (Flash)",
+            "value": 0,
+            "color": "#38bdf8"
+          },
+          {
+            "name": "Large (Pro)",
+            "value": 0,
+            "color": "#a78bfa"
+          }
+        ],
+        "region_breakdown": [
+          {
+            "region": "eu-north-1",
+            "co2_emitted_g": 0.0006,
+            "co2_saved_kg": 8e-06,
+            "requests": 2
+          },
+          {
+            "region": "us-east-1",
+            "co2_emitted_g": 0.0044,
+            "co2_saved_kg": 7.6e-05,
+            "requests": 1
+          },
+          {
+            "region": "Stockholm, Sweden",
+            "co2_emitted_g": 0.0,
+            "co2_saved_kg": 59.58,
+            "requests": 0
+          }
+        ]
+      },
+      "export_format": "json"
+    }
+  ],
+  "activity_logs": [
+    {
+      "id": "act-c86cad57",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "actor_email": "founder@greencompute.dev",
+      "action": "report.exported",
+      "resource_type": "sustainability_report",
+      "resource_id": "rep-79497bb7",
+      "created_at": "2026-12-10T05:50:57.784895+00:00"
+    },
+    {
+      "id": "act-039ce687",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "actor_email": "founder@greencompute.dev",
+      "action": "ecoprompt.executed",
+      "resource_type": "ai_request",
+      "resource_id": "req-34edec53",
+      "created_at": "2026-12-10T05:50:57.561381+00:00"
+    },
+    {
+      "id": "act-42037fd7",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "actor_email": "founder@greencompute.dev",
+      "action": "ecoprompt.executed",
+      "resource_type": "ai_request",
+      "resource_id": "req-ffd96bb0",
+      "created_at": "2026-12-10T05:49:14.863258+00:00"
+    },
+    {
+      "id": "act-seed-1",
+      "organization_id": "00000000-0000-0000-0000-000000000001",
+      "actor_email": "founder@greencompute.dev",
+      "action": "workspace.initialized",
+      "resource_type": "organization",
+      "resource_id": "00000000-0000-0000-0000-000000000001",
+      "created_at": "2026-12-09T09:00:00Z"
+    }
+  ]
+}

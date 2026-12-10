@@ -1,4 +1,4 @@
--- GreenCompute 2.0 — Initial Multi-Tenant SaaS Schema & RLS Policies
+95-- GreenCompute 2.0 — Initial Multi-Tenant SaaS Schema & RLS Policies
 -- Run this migration in Supabase SQL Editor or via Supabase CLI (`supabase db push`).
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS public.ai_requests (
     user_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
     prompt_preview TEXT NOT NULL,
     complexity_score NUMERIC(4,2) NOT NULL CHECK (complexity_score >= 0 AND complexity_score <= 1),
-    selected_tier TEXT NOT NULL CHECK (selected_tier IN ('lightweight', 'advanced')),
+    selected_tier TEXT NOT NULL CHECK (selected_tier IN ('small', 'medium', 'large', 'lightweight', 'advanced')),
     escalated BOOLEAN NOT NULL DEFAULT FALSE,
     escalation_reason TEXT,
     fallback_used BOOLEAN NOT NULL DEFAULT FALSE,

@@ -52,7 +52,7 @@ async def _call_openai(prompt: str, model_id: str, tier: str) -> Dict[str, Any]:
                     },
                     {"role": "user", "content": prompt},
                 ],
-                "max_tokens": 450 if tier == "lightweight" else 1024,
+                "max_tokens": 350 if tier == "small" else 650 if tier == "medium" else 1024,
                 "temperature": 0.3,
             },
         )
@@ -71,6 +71,7 @@ async def _call_openai(prompt: str, model_id: str, tier: str) -> Dict[str, Any]:
         "output_tokens": int(usage.get("completion_tokens", max(20, len(answer.split()) * 2))),
         "latency_ms": round(latency_ms, 2),
         "is_live_api": True,
+        "response_mode": "live_ai",
     }
 
 
@@ -90,7 +91,7 @@ async def _call_gemini(prompt: str, model_id: str, tier: str) -> Dict[str, Any]:
             json={
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {
-                    "maxOutputTokens": 450 if tier == "lightweight" else 1024,
+                    "maxOutputTokens": 350 if tier == "small" else 650 if tier == "medium" else 1024,
                     "temperature": 0.3,
                 },
             },
@@ -102,9 +103,15 @@ async def _call_gemini(prompt: str, model_id: str, tier: str) -> Dict[str, Any]:
     data = resp.json()
     candidates = data.get("candidates", [])
     if not candidates:
-        raise RuntimeError("Gemini API returned no candidates.")
+        block_reason = (data.get("promptFeedback") or {}).get("blockReason")
+        raise RuntimeError(
+            f"Gemini API returned no candidates{f' (blockReason: {block_reason})' if block_reason else ''}."
+        )
     parts = candidates[0].get("content", {}).get("parts", [])
     answer = "".join(p.get("text", "") for p in parts).strip()
+    if not answer:
+        finish_reason = candidates[0].get("finishReason", "unknown")
+        raise RuntimeError(f"Gemini API returned empty content (finishReason: {finish_reason}).")
     usage = data.get("usageMetadata", {})
     return {
         "provider": "gemini",
@@ -114,15 +121,16 @@ async def _call_gemini(prompt: str, model_id: str, tier: str) -> Dict[str, Any]:
         "output_tokens": int(usage.get("candidatesTokenCount", max(20, len(answer.split()) * 2))),
         "latency_ms": round(latency_ms, 2),
         "is_live_api": True,
+        "response_mode": "live_ai",
     }
 
 
 def _build_simulated_demo_response(prompt: str, model_id: str, provider: str, tier: str) -> Dict[str, Any]:
     est_in = max(8, int(len(prompt.split()) * 1.4))
-    est_out = 85 if tier == "lightweight" else 220
+    est_out = 75 if tier == "small" else 140 if tier == "medium" else 220
     answer = (
         f"[SIMULATED DEMO MODE — No live {provider.upper()} API key configured on backend]\n\n"
-        f"Routing Decision: Selected `{model_id}` ({tier} tier).\n"
+        f"Routing Decision: Selected `{model_id}` (application tier: `{tier}`).\n"
         f"To receive real generative completions from {provider.upper()}, configure "
         f"`{'OPENAI_API_KEY' if provider == 'openai' else 'GEMINI_API_KEY'}` in `backend/.env`.\n\n"
         f"Demo Summary for prompt: \"{prompt.strip()[:180]}\""
@@ -133,9 +141,23 @@ def _build_simulated_demo_response(prompt: str, model_id: str, provider: str, ti
         "answer": answer,
         "input_tokens": est_in,
         "output_tokens": est_out,
-        "latency_ms": 42.0 if tier == "lightweight" else 95.0,
+        "latency_ms": 38.0 if tier == "small" else 64.0 if tier == "medium" else 105.0,
         "is_live_api": False,
+        "response_mode": "simulated_demo",
     }
+
+
+def _select_model_for_provider(prov: str, tier: str, rules: Dict[str, Any]) -> str:
+    if prov == "gemini":
+        if tier == "small":
+            return rules.get("gemini_small_model", settings.GEMINI_SMALL_MODEL)
+        if tier == "medium":
+            return rules.get("gemini_medium_model", settings.GEMINI_MEDIUM_MODEL)
+        return rules.get("gemini_large_model", settings.GEMINI_LARGE_MODEL)
+    # openai
+    if tier in ("small", "medium"):
+        return rules.get("openai_light_model", settings.OPENAI_LIGHT_MODEL)
+    return rules.get("openai_adv_model", settings.OPENAI_ADV_MODEL)
 
 
 async def execute_routed_prompt(
@@ -144,10 +166,9 @@ async def execute_routed_prompt(
     tier: str,
     rules: Dict[str, Any],
 ) -> Dict[str, Any]:
-    preferred = rules.get("preferred_provider", "auto")
+    preferred = rules.get("preferred_provider", "gemini")
     enable_escalation = bool(rules.get("enable_quality_escalation", True))
 
-    # Build ordered provider attempt list based on configured backend credentials
     attempts: list[str] = []
     if preferred == "openai" and settings.OPENAI_API_KEY:
         attempts.append("openai")
@@ -158,41 +179,64 @@ async def execute_routed_prompt(
         if settings.OPENAI_API_KEY:
             attempts.append("openai")
     else:
-        if settings.OPENAI_API_KEY:
-            attempts.append("openai")
         if settings.GEMINI_API_KEY:
             attempts.append("gemini")
+        if settings.OPENAI_API_KEY:
+            attempts.append("openai")
 
     errors: list[str] = []
     escalated = False
     escalation_reason = None
     fallback_used = False
+    attempts_log: list[Dict[str, Any]] = []
 
     for idx, prov in enumerate(attempts):
-        model_id = (
-            rules["openai_light_model"] if (prov == "openai" and tier == "lightweight")
-            else rules["openai_adv_model"] if prov == "openai"
-            else rules["gemini_light_model"] if tier == "lightweight"
-            else rules["gemini_adv_model"]
-        )
+        model_id = _select_model_for_provider(prov, tier, rules)
         try:
             res = await (_call_openai(prompt, model_id, tier) if prov == "openai" else _call_gemini(prompt, model_id, tier))
+            attempts_log.append({
+                "stage": "initial",
+                "provider": res["provider"],
+                "model_id": res["model_id"],
+                "tier": tier,
+                "input_tokens": res["input_tokens"],
+                "output_tokens": res["output_tokens"],
+                "latency_ms": res["latency_ms"],
+                "is_live_api": True,
+            })
             if idx > 0:
                 fallback_used = True
 
-            # Quality check & escalation if lightweight model output is inadequate
-            if tier == "lightweight" and enable_escalation:
+            # Quality check & escalation if small/medium model output is inadequate
+            if tier in ("small", "medium") and enable_escalation:
                 ok, reason = is_response_adequate(prompt, res["answer"])
                 if not ok:
-                    adv_model = rules["openai_adv_model"] if prov == "openai" else rules["gemini_adv_model"]
+                    next_tier = "medium" if tier == "small" else "large"
+                    adv_model = _select_model_for_provider(prov, next_tier, rules)
                     escalated = True
                     escalation_reason = reason
-                    res = await (
-                        _call_openai(prompt, adv_model, "advanced")
+                    esc_res = await (
+                        _call_openai(prompt, adv_model, next_tier)
                         if prov == "openai"
-                        else _call_gemini(prompt, adv_model, "advanced")
+                        else _call_gemini(prompt, adv_model, next_tier)
                     )
-                    tier = "advanced"
+                    attempts_log.append({
+                        "stage": "escalated",
+                        "provider": esc_res["provider"],
+                        "model_id": esc_res["model_id"],
+                        "tier": next_tier,
+                        "input_tokens": esc_res["input_tokens"],
+                        "output_tokens": esc_res["output_tokens"],
+                        "latency_ms": esc_res["latency_ms"],
+                        "is_live_api": True,
+                    })
+                    res = esc_res
+                    tier = next_tier
+
+            total_in = sum(a["input_tokens"] for a in attempts_log)
+            total_out = sum(a["output_tokens"] for a in attempts_log)
+            total_lat = round(sum(a["latency_ms"] for a in attempts_log), 2)
+            escalation_overhead = [a for a in attempts_log if a["stage"] == "initial"] if escalated else []
 
             return {
                 **res,
@@ -201,19 +245,28 @@ async def execute_routed_prompt(
                 "escalation_reason": escalation_reason,
                 "fallback_used": fallback_used,
                 "provider_errors": errors,
+                "attempts": attempts_log,
+                "escalation_overhead": escalation_overhead,
+                "total_input_tokens": total_in,
+                "total_output_tokens": total_out,
+                "total_latency_ms": total_lat,
             }
         except Exception as exc:
             errors.append(f"{prov}: {str(exc)}")
 
-    # Explicit simulated demo fallback when no live API keys are configured or all providers failed
-    demo_prov = "gemini" if preferred == "gemini" else "openai"
-    demo_model = (
-        rules["gemini_light_model"] if (demo_prov == "gemini" and tier == "lightweight")
-        else rules["gemini_adv_model"] if demo_prov == "gemini"
-        else rules["openai_light_model"] if tier == "lightweight"
-        else rules["openai_adv_model"]
-    )
+    demo_prov = "openai" if preferred == "openai" else "gemini"
+    demo_model = _select_model_for_provider(demo_prov, tier, rules)
     sim = _build_simulated_demo_response(prompt, demo_model, demo_prov, tier)
+    sim_attempt = {
+        "stage": "simulated_demo",
+        "provider": demo_prov,
+        "model_id": demo_model,
+        "tier": tier,
+        "input_tokens": sim["input_tokens"],
+        "output_tokens": sim["output_tokens"],
+        "latency_ms": sim["latency_ms"],
+        "is_live_api": False,
+    }
     return {
         **sim,
         "final_tier": tier,
@@ -221,4 +274,9 @@ async def execute_routed_prompt(
         "escalation_reason": None,
         "fallback_used": bool(errors),
         "provider_errors": errors,
+        "attempts": [sim_attempt],
+        "escalation_overhead": [],
+        "total_input_tokens": sim["input_tokens"],
+        "total_output_tokens": sim["output_tokens"],
+        "total_latency_ms": sim["latency_ms"],
     }

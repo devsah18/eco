@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #060b0f;
+    color: #f1f5f9;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.glass-card {
+  background: linear-gradient(145deg, rgba(15, 23, 32, 0.88), rgba(9, 15, 22, 0.94));
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(16px);
+}
+
+.glass-card-emerald {
+  background: linear-gradient(145deg, rgba(6, 36, 29, 0.72), rgba(8, 18, 24, 0.92));
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  box-shadow: 0 20px 45px -20px rgba(16, 185, 129, 0.25);
+  backdrop-filter: blur(16px);
+}

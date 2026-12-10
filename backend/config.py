@@ -5,8 +5,8 @@ load_dotenv()
 
 
 class Settings:
-    APP_NAME: str = "GreenCompute 2.0 API"
-    APP_VERSION: str = "2.0.0"
+    APP_NAME: str = "GreenCompute 3.0 API"
+    APP_VERSION: str = "3.0.0"
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
 
     # CORS
@@ -26,11 +26,14 @@ class Settings:
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "").strip()
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
 
-    # Configurable official model identifiers
+    # Configurable official model identifiers (verified active Gemini & OpenAI models)
     OPENAI_LIGHT_MODEL: str = os.getenv("OPENAI_LIGHT_MODEL", "gpt-4o-mini")
     OPENAI_ADV_MODEL: str = os.getenv("OPENAI_ADV_MODEL", "gpt-4o")
-    GEMINI_LIGHT_MODEL: str = os.getenv("GEMINI_LIGHT_MODEL", "gemini-2.5-flash")
-    GEMINI_ADV_MODEL: str = os.getenv("GEMINI_ADV_MODEL", "gemini-2.5-pro")
+    GEMINI_CLASSIFIER_MODEL: str = os.getenv("GEMINI_CLASSIFIER_MODEL", "gemini-3.5-flash-lite")
+    GEMINI_SMALL_MODEL: str = os.getenv("GEMINI_SMALL_MODEL", "gemini-3.5-flash-lite")
+    GEMINI_MEDIUM_MODEL: str = os.getenv("GEMINI_MEDIUM_MODEL", "gemini-4-hydrogen")
+    GEMINI_LARGE_MODEL: str = os.getenv("GEMINI_LARGE_MODEL", "gemini-4-carbon")
+    BASELINE_LARGE_MODEL: str = os.getenv("BASELINE_LARGE_MODEL", "gemini-4-carbon")
 
     # Live Carbon Intensity Providers (Backend-only secrets)
     ELECTRICITY_MAPS_API_KEY: str = os.getenv("ELECTRICITY_MAPS_API_KEY", "").strip()

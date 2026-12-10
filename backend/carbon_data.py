@@ -274,6 +274,7 @@ async def get_regions_with_forecast() -> List[Dict[str, Any]]:
             data_source = live_data["data_source"]
             data_mode = "live_api"
             last_updated = live_data["last_updated"]
+            forecast_source = "live_api" if live_data["forecast_24h"] else "estimated_from_live_intensity"
             forecast = live_data["forecast_24h"] or _build_demo_forecast(intensity, r["phase_shift"])
             primary_source = "Live Grid Telemetry"
         else:
@@ -282,14 +283,23 @@ async def get_regions_with_forecast() -> List[Dict[str, Any]]:
             data_source = "Simulated Demo Baseline (No live carbon API key)"
             data_mode = "simulated_demo"
             last_updated = now_iso
+            forecast_source = "simulated_demo"
             forecast = _build_demo_forecast(intensity, r["phase_shift"])
             primary_source = r["demo_source"]
+
+        try:
+            updated_dt = datetime.fromisoformat(last_updated.replace("Z", "+00:00"))
+            freshness_seconds = max(0, int((datetime.now(timezone.utc) - updated_dt).total_seconds()))
+        except Exception:
+            freshness_seconds = 0
 
         best_slot = min(forecast, key=lambda x: x["carbon_intensity"])
         enriched.append({
             "id": r["id"],
             "name": r["name"],
             "residency": r["residency"],
+            "em_zone": r["em_zone"],
+            "wt_region": r["wt_region"],
             "provider": r["provider"],
             "pue": r["pue"],
             "latency_ms": r["latency_ms"],
@@ -299,7 +309,9 @@ async def get_regions_with_forecast() -> List[Dict[str, Any]]:
             "primary_source": primary_source,
             "data_source": data_source,
             "data_mode": data_mode,
+            "forecast_source": forecast_source,
             "last_updated": last_updated,
+            "freshness_seconds": freshness_seconds,
             "forecast_24h": forecast,
             "best_window": best_slot["label"],
             "best_window_intensity": best_slot["carbon_intensity"],
@@ -322,22 +334,53 @@ async def recommend_optimal_route(
 
     # Enforce hard user constraints (data residency, latency, region shift)
     candidates = []
+    regional_comparison = []
+    effective_delay = 0 if priority == "urgent" else max(0, min(23, max_delay_hours))
+
     for r in regions:
+        exclusion_reasons = []
         if not allow_region_shift and r["id"] != baseline_region["id"]:
-            continue
+            exclusion_reasons.append("Region shift disabled")
         if data_residency != "any" and r["residency"] != data_residency:
-            continue
+            exclusion_reasons.append(f"Residency mismatch ({r['residency']} != {data_residency})")
         if r["latency_ms"] > max_latency_ms:
-            continue
-        candidates.append(r)
+            exclusion_reasons.append(f"Latency {r['latency_ms']}ms > {max_latency_ms}ms limit")
+
+        eligible = len(exclusion_reasons) == 0
+        window = r["forecast_24h"][: effective_delay + 1]
+        best_slot = min(window, key=lambda s: s["carbon_intensity"])
+        eff_kwh = kwh_demand * r["pue"]
+        est_co2 = (eff_kwh * best_slot["carbon_intensity"]) / 1000.0
+        est_cost = eff_kwh * r["base_cost_per_kwh"]
+
+        regional_comparison.append({
+            "region_id": r["id"],
+            "region_name": r["name"],
+            "residency": r["residency"],
+            "latency_ms": r["latency_ms"],
+            "pue": r["pue"],
+            "carbon_intensity": r["carbon_intensity"],
+            "best_window": best_slot["label"],
+            "best_window_intensity": best_slot["carbon_intensity"],
+            "renewable_pct": r["renewable_pct"],
+            "effective_kwh": round(eff_kwh, 2),
+            "co2_kg": round(est_co2, 3),
+            "estimated_cost_usd": round(est_cost, 2),
+            "data_mode": r["data_mode"],
+            "last_updated": r["last_updated"],
+            "freshness_seconds": r["freshness_seconds"],
+            "eligible": eligible,
+            "exclusion_reason": "; ".join(exclusion_reasons) if exclusion_reasons else None,
+        })
+
+        if eligible:
+            candidates.append(r)
 
     if not candidates:
         raise ValueError(
             f"No regions satisfy constraints (data_residency={data_residency}, "
             f"max_latency_ms={max_latency_ms}, allow_region_shift={allow_region_shift})."
         )
-
-    effective_delay = 0 if priority == "urgent" else max(0, min(23, max_delay_hours))
 
     best_option = None
     best_score = None
@@ -408,4 +451,5 @@ async def recommend_optimal_route(
         "energy_saved_kwh": energy_saved_kwh,
         "co2_saved_kg": co2_saved_kg,
         "reduction_pct": reduction_pct,
+        "regional_comparison": sorted(regional_comparison, key=lambda x: (not x["eligible"], x["co2_kg"])),
     }
